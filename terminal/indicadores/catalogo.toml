@@ -1,0 +1,331 @@
+# Indicadores externos. A ligação indicador -> setor é uma HIPÓTESE do aplicativo,
+# ainda não testada. "setores": trecho do nome do setor = direção
+# (1: a alta costuma favorecer; -1: a alta costuma prejudicar).
+
+[[indicador]]
+id = "selic"
+atraso_dias = 1
+nome = "Selic meta"
+grupo = "Juros"
+tipo = "sgs"
+codigo = 432
+unidade = "% ao ano"
+fonte = "BCB, série 432"
+prazo_dias = 15
+motivo = "Juro alto encarece a dívida e o crédito ao consumidor."
+setores = { "constru" = -1, "comércio" = -1, "têxtil" = -1, "veíc" = -1, "educação" = -1, "transporte" = -1 }
+
+[[indicador]]
+id = "focus_selic"
+atraso_dias = 7
+nome = "Selic esperada para o próximo ano (Focus)"
+grupo = "Juros"
+tipo = "focus"
+unidade = "% ao ano"
+fonte = "BCB, Expectativas de Mercado (mediana)"
+prazo_dias = 20
+motivo = "Expectativa de juro menor favorece setores dependentes de crédito."
+setores = { "constru" = -1, "comércio" = -1, "veíc" = -1, "transporte" = -1 }
+
+[[indicador]]
+id = "juro_credito"
+atraso_dias = 60
+nome = "Juro médio do crédito"
+grupo = "Juros"
+tipo = "sgs"
+codigo = 20714
+unidade = "% ao ano"
+fonte = "BCB, série 20714"
+prazo_dias = 100
+motivo = "Crédito caro reduz a compra a prazo."
+setores = { "constru" = -1, "comércio" = -1, "veíc" = -1, "têxtil" = -1 }
+
+[[indicador]]
+id = "ipca"
+atraso_dias = 45
+nome = "IPCA em 12 meses"
+grupo = "Inflação"
+tipo = "sgs"
+codigo = 13522
+unidade = "%"
+fonte = "IBGE via BCB, série 13522"
+prazo_dias = 100
+motivo = "Inflação corrói a renda; tarifas reguladas são reajustadas por ela."
+setores = { "comércio" = -1, "têxtil" = -1, "alimentos" = -1, "energia elétrica" = 1, "saneamento" = 1 }
+
+[[indicador]]
+id = "igpm"
+atraso_dias = 35
+nome = "IGP-M no mês"
+grupo = "Inflação"
+tipo = "sgs"
+codigo = 189
+unidade = "% no mês"
+fonte = "FGV via BCB, série 189"
+prazo_dias = 100
+motivo = "Índice usado em aluguéis e em parte dos contratos de energia."
+setores = { "energia elétrica" = 1 }
+
+[[indicador]]
+id = "dolar"
+atraso_dias = 2
+nome = "Dólar (venda)"
+grupo = "Câmbio"
+tipo = "sgs"
+codigo = 1
+unidade = "R$ por US$"
+fonte = "BCB, série 1"
+prazo_dias = 15
+motivo = "Real fraco ajuda quem exporta e encarece insumos importados."
+setores = { "papel" = 1, "extração mineral" = 1, "petróleo" = 1, "agricultura" = 1, "farmac" = -1, "transporte" = -1, "comércio" = -1 }
+
+[[indicador]]
+id = "desemprego"
+atraso_dias = 65
+nome = "Desemprego"
+grupo = "Emprego"
+tipo = "ibge"
+caminho = "agregados/6381/periodos/-30/variaveis/4099?localidades=N1[all]"
+unidade = "%"
+fonte = "IBGE, PNAD Contínua, tabela 6381"
+prazo_dias = 120
+motivo = "Mais desemprego reduz consumo e aumenta calote."
+setores = { "comércio" = -1, "têxtil" = -1, "educação" = -1, "serviços médicos" = -1, "constru" = -1, "banco" = -1 }
+
+[[indicador]]
+id = "emprego_formal"
+atraso_dias = 65
+nome = "Estoque de empregos formais"
+grupo = "Emprego"
+tipo = "sgs"
+codigo = 28763
+unidade = "empregos"
+comparacao = "ano"
+fonte = "MTE via BCB, série 28763"
+prazo_dias = 120
+motivo = "Mais emprego formal amplia consumo, planos de saúde e crédito."
+setores = { "comércio" = 1, "serviços médicos" = 1, "banco" = 1, "constru" = 1 }
+
+[[indicador]]
+id = "endividamento"
+atraso_dias = 95
+nome = "Dívida das famílias sobre a renda"
+grupo = "Endividamento"
+tipo = "sgs"
+codigo = 29037
+unidade = "%"
+fonte = "BCB, série 29037"
+prazo_dias = 150
+motivo = "Família endividada compra menos e atrasa mais."
+setores = { "comércio" = -1, "constru" = -1, "educação" = -1, "têxtil" = -1, "banco" = -1 }
+
+[[indicador]]
+id = "inadimplencia_pf"
+atraso_dias = 60
+nome = "Inadimplência de pessoas (crédito livre)"
+grupo = "Endividamento"
+tipo = "sgs"
+codigo = 21112
+unidade = "%"
+fonte = "BCB, série 21112"
+prazo_dias = 100
+motivo = "Calote maior reduz lucro de quem empresta e de quem vende a prazo."
+setores = { "banco" = -1, "comércio" = -1, "educação" = -1, "intermediação" = -1 }
+
+[[indicador]]
+id = "inadimplencia_pj"
+atraso_dias = 60
+nome = "Inadimplência de empresas"
+grupo = "Endividamento"
+tipo = "sgs"
+codigo = 21086
+unidade = "%"
+fonte = "BCB, série 21086"
+prazo_dias = 100
+motivo = "Empresas em atraso elevam perdas de bancos."
+setores = { "banco" = -1, "intermediação" = -1 }
+
+[[indicador]]
+id = "saldo_credito"
+atraso_dias = 60
+nome = "Saldo de crédito"
+grupo = "Crédito e atividade"
+tipo = "sgs"
+codigo = 20539
+unidade = "R$ milhões"
+comparacao = "ano"
+fonte = "BCB, série 20539"
+prazo_dias = 100
+motivo = "Mais crédito movimenta bancos e setores financiados."
+setores = { "banco" = 1, "constru" = 1, "veíc" = 1 }
+
+[[indicador]]
+id = "ibc_br"
+atraso_dias = 80
+nome = "IBC-Br (atividade)"
+grupo = "Crédito e atividade"
+tipo = "sgs"
+codigo = 24364
+unidade = "índice"
+fonte = "BCB, série 24364"
+prazo_dias = 120
+motivo = "Economia crescendo favorece setores cíclicos."
+setores = { "transporte" = 1, "máquinas" = 1, "metalurgia" = 1, "comércio" = 1, "banco" = 1 }
+
+[[indicador]]
+id = "confianca"
+atraso_dias = 30
+nome = "Confiança do consumidor"
+grupo = "Crédito e atividade"
+tipo = "sgs"
+codigo = 4393
+unidade = "índice"
+fonte = "Fecomércio via BCB, série 4393"
+prazo_dias = 100
+motivo = "Consumidor confiante antecipa compras."
+setores = { "comércio" = 1, "têxtil" = 1, "constru" = 1 }
+
+[[indicador]]
+id = "commodity_agro"
+atraso_dias = 40
+nome = "IC-Br agropecuária"
+grupo = "Commodities"
+tipo = "sgs"
+codigo = 27575
+unidade = "índice"
+fonte = "BCB, série 27575"
+prazo_dias = 100
+motivo = "Preço agrícola alto ajuda produtores e encarece a indústria de alimentos."
+setores = { "agricultura" = 1, "alimentos" = -1 }
+
+[[indicador]]
+id = "commodity_metal"
+atraso_dias = 40
+nome = "IC-Br metais"
+grupo = "Commodities"
+tipo = "sgs"
+codigo = 27576
+unidade = "índice"
+fonte = "BCB, série 27576"
+prazo_dias = 100
+motivo = "Preço dos metais move a receita de mineradoras e siderúrgicas."
+setores = { "extração mineral" = 1, "metalurgia" = 1 }
+
+[[indicador]]
+id = "commodity_energia"
+atraso_dias = 40
+nome = "IC-Br energia"
+grupo = "Commodities"
+tipo = "sgs"
+codigo = 27577
+unidade = "índice"
+fonte = "BCB, série 27577"
+prazo_dias = 100
+motivo = "Preço de energia e petróleo move a receita do setor."
+setores = { "petróleo" = 1, "transporte" = -1 }
+
+[[indicador]]
+id = "reservatorios"
+atraso_dias = 2
+nome = "Nível dos reservatórios (Brasil)"
+grupo = "Dados do setor"
+tipo = "ons"
+unidade = "% da capacidade"
+comparacao = "ano"
+fonte = "ONS, EAR diário por subsistema"
+prazo_dias = 15
+motivo = "Reservatório cheio reduz o custo de comprar energia para hidrelétricas."
+setores = { "energia elétrica" = 1 }
+
+[[indicador]]
+id = "producao_petroleo"
+atraso_dias = 75
+nome = "Produção nacional de petróleo"
+grupo = "Dados do setor"
+tipo = "anp"
+unidade = "m³ no mês"
+comparacao = "ano"
+fonte = "ANP, produção por estado"
+prazo_dias = 120
+motivo = "Mais produção, mais volume vendido."
+setores = { "petróleo" = 1 }
+
+[[indicador]]
+id = "varejo"
+atraso_dias = 75
+nome = "Volume de vendas no varejo"
+grupo = "Dados do setor"
+tipo = "ibge"
+caminho = "agregados/8880/periodos/-30/variaveis/7170?localidades=N1[all]&classificacao=11046[56734]"
+unidade = "índice com ajuste sazonal"
+fonte = "IBGE, PMC, tabela 8880"
+prazo_dias = 120
+motivo = "Vendas do próprio setor."
+setores = { "comércio" = 1, "têxtil" = 1 }
+
+[[indicador]]
+id = "industria_extrativa"
+atraso_dias = 70
+nome = "Produção da indústria extrativa"
+grupo = "Dados do setor"
+tipo = "ibge"
+caminho = "agregados/8888/periodos/-30/variaveis/12607?localidades=N1[all]&classificacao=544[129315]"
+unidade = "índice com ajuste sazonal"
+fonte = "IBGE, PIM, tabela 8888"
+prazo_dias = 120
+motivo = "Volume produzido pelo próprio setor."
+setores = { "extração mineral" = 1 }
+
+[[indicador]]
+id = "industria_geral"
+atraso_dias = 70
+nome = "Produção da indústria"
+grupo = "Dados do setor"
+tipo = "ibge"
+caminho = "agregados/8888/periodos/-30/variaveis/12607?localidades=N1[all]&classificacao=544[129314]"
+unidade = "índice com ajuste sazonal"
+fonte = "IBGE, PIM, tabela 8888"
+prazo_dias = 120
+motivo = "Demanda da indústria por aço, máquinas e embalagens."
+setores = { "metalurgia" = 1, "máquinas" = 1, "papel" = 1, "embalagens" = 1 }
+
+[[indicador]]
+id = "servicos"
+atraso_dias = 75
+nome = "Volume de serviços"
+grupo = "Dados do setor"
+tipo = "ibge"
+caminho = "agregados/8688/periodos/-30/variaveis/7168?localidades=N1[all]&classificacao=11046[56726]|12355[107071]"
+unidade = "índice com ajuste sazonal"
+fonte = "IBGE, PMS, tabela 8688"
+prazo_dias = 120
+motivo = "Atividade de transporte, comunicação e serviços."
+setores = { "transporte" = 1, "comunicação" = 1 }
+
+[[indicador]]
+id = "custo_construcao"
+atraso_dias = 45
+nome = "Custo do m² (SINAPI)"
+grupo = "Dados do setor"
+tipo = "ibge"
+caminho = "agregados/2296/periodos/-30/variaveis/48?localidades=N1[all]"
+unidade = "R$ por m²"
+comparacao = "ano"
+fonte = "IBGE, SINAPI, tabela 2296"
+prazo_dias = 120
+motivo = "Custo de obra maior aperta a margem."
+setores = { "constru" = -1 }
+
+[[indicador]]
+id = "minerio_exportado"
+atraso_dias = 45
+nome = "Minério de ferro exportado"
+grupo = "Dados do setor"
+tipo = "comexstat"
+codigo = 2601
+unidade = "kg no mês"
+comparacao = "ano"
+fonte = "MDIC, Comex Stat, posição 2601"
+prazo_dias = 100
+motivo = "Volume embarcado pelo setor."
+setores = { "extração mineral" = 1 }

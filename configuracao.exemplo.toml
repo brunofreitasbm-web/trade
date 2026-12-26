@@ -1,0 +1,28 @@
+# Copie para configuracao.toml para alterar. São parâmetros do aplicativo, não recomendações financeiras.
+# Os valores abaixo são os padrões.
+
+[lynch]
+anos_minimos = 3              # anos de lucro publicados para a empresa ter nota
+nota_minima = 60              # nota (0 a 100) para aprovar
+peg_maximo = 1.5              # PEG máximo para aprovar
+divida_patrimonio_boa = 0.35  # dívida/patrimônio que ganha todos os pontos
+divida_patrimonio_ruim = 1.5  # dívida/patrimônio que não ganha pontos
+crescimento_rapido = 0.20
+crescimento_solido = 0.08
+pl_baixo_ciclica = 8.0        # P/L abaixo disso em cíclica vira alerta
+folga_estoques = 0.10         # quanto os estoques podem crescer acima das vendas
+
+[ranking]
+minimo_empresas = 3                  # empresas com nota para o setor entrar no ranking
+liquidez_minima_diaria = 1000000     # R$ por dia, média dos últimos 30 pregões com negócio
+
+[indicadores]
+tolerancia = 0.01     # variação relativa considerada estável (séries em %, 0,1 ponto)
+minimo_validos = 3    # indicadores válidos para dar um veredito de vento
+
+[estrategias]                 # fixados antes do teste histórico
+corte = 0.30                  # fração aprovada em Fórmula Mágica, Qualidade, Momentum e Volatilidade
+votos_minimos = 4             # de 6, com Lynch obrigatório
+custo_por_lado = 0.002        # 0,2% por compra ou venda
+vagas_minimas = 5             # no teste, uma ação recebe no máximo 1/5 do dinheiro
+liquidez_alta = 20000000      # separa o teste por tamanho de negociação
