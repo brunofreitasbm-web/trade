@@ -89,6 +89,7 @@ def test_virada_de_ano_mantem_quem_ainda_nao_entregou_o_balanco_novo(tmp_path, e
         for nome, linhas in membros.items():
             z.writestr(nome, b"".join([linhas[0], *(l for l in linhas[1:] if l.startswith(WEG.encode()))]))
 
+    (pasta / "itr_cia_aberta_2026.zip").unlink()  # em janeiro ainda não há trimestral do ano seguinte
     novas = {e.cnpj: e for e in cvm.carregar(pasta)}
 
     assert set(novas) == set(empresas)
@@ -98,3 +99,17 @@ def test_virada_de_ano_mantem_quem_ainda_nao_entregou_o_balanco_novo(tmp_path, e
     assert petrobras.lucro_12m == petrobras.lucro_anual[2024]  # o ITR de 2026 não completa um ano de 2024
     assert petrobras.acoes and petrobras.patrimonio
     assert max(novas[WEG].lucro_anual) == 2025
+
+
+def test_depois_do_primeiro_trimestral_balanco_atrasado_sai_da_lista(tmp_path):
+    """Havendo trimestral de 2026, o prazo do balanço de 2025 já passou."""
+    pasta = tmp_path / "cvm"
+    shutil.copytree(DADOS / "cvm", pasta)
+    pacote = pasta / "dfp_cia_aberta_2025.zip"
+    with zipfile.ZipFile(pacote) as z:
+        membros = {n: z.read(n).splitlines(keepends=True) for n in z.namelist()}
+    with zipfile.ZipFile(pacote, "w") as z:
+        for nome, linhas in membros.items():
+            z.writestr(nome, b"".join([linhas[0], *(l for l in linhas[1:] if l.startswith(WEG.encode()))]))
+
+    assert [e.cnpj for e in cvm.carregar(pasta)] == [WEG]

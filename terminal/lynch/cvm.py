@@ -226,14 +226,16 @@ def carregar(pasta: pathlib.Path) -> list[Empresa]:
     resultado = pd.concat(resultados)
     resultado["ano"] = resultado.DT_FIM_EXERC.str[:4].astype(int)
     resultado["arquivo"] = resultado.DT_REFER
-    # no início do ano só parte das empresas entregou o balanço novo: cada uma usa o seu último
-    recentes = [x for x in anos if x >= ultimo - 1]
+    trimestrais = {int(p.stem.rsplit("_", 1)[1]) for p in pasta.glob("itr_cia_aberta_*.zip")}
+    # No início do ano só parte das empresas entregou o balanço novo: cada uma usa o seu último.
+    # Havendo trimestral do ano seguinte, o prazo já passou e quem não entregou sai da lista.
+    minimo = ultimo if ultimo + 1 in trimestrais else ultimo - 1
+    recentes = [x for x in anos if x >= minimo]
     ativo = pd.concat([_demonstracao(pasta, "dfp", x, "BPA", cnpjs).assign(ano=x) for x in recentes])
     passivo = pd.concat([_demonstracao(pasta, "dfp", x, "BPP", cnpjs).assign(ano=x) for x in recentes])
     capital_anual = {x: _ler(pasta, f"dfp_cia_aberta_{x}.zip",
                              f"dfp_cia_aberta_composicao_capital_{x}.csv", cnpjs) for x in recentes}
 
-    trimestrais = {int(p.stem.rsplit("_", 1)[1]) for p in pasta.glob("itr_cia_aberta_*.zip")}
     itr = {}  # ano -> (resultado, ativo, passivo, capital)
     for x in trimestrais & {a + 1 for a in recentes}:
         itr[x] = (*(_demonstracao(pasta, "itr", x, n, cnpjs) for n in ("DRE", "BPA", "BPP")),
@@ -256,7 +258,7 @@ def carregar(pasta: pathlib.Path) -> list[Empresa]:
             if valor is not None:
                 lucros[int(ano)] = valor
         proprio = max(lucros, default=0)
-        if proprio < ultimo - 1:
+        if proprio < minimo:
             continue
         tri_dre, tri_ativo, tri_passivo, capital_tri = itr.get(proprio + 1, (vazio,) * 4)
 
