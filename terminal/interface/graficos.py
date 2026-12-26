@@ -1,0 +1,23 @@
+import plotly.graph_objects as go
+
+LARANJA = "#ff8a1f"
+
+
+def linha(serie, titulo: str, unidade: str) -> go.Figure:
+    figura = go.Figure(go.Scatter(x=[d for d, _ in serie], y=[v for _, v in serie],
+                                  mode="lines", line={"color": LARANJA, "width": 2}, name=titulo))
+    figura.update_layout(title=titulo, yaxis_title=unidade, height=300, template="plotly_dark",
+                         margin={"l": 10, "r": 10, "t": 40, "b": 10},
+                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    return figura
+
+
+def lucros(anual: dict[int, float]) -> go.Figure:
+    anos = sorted(anual)
+    valores = [anual[a] / 1e6 for a in anos]
+    figura = go.Figure(go.Bar(x=[str(a) for a in anos], y=valores,
+                              marker_color=[LARANJA if v > 0 else "#e5484d" for v in valores]))
+    figura.update_layout(title="Lucro anual do controlador", yaxis_title="R$ milhões", height=300,
+                         template="plotly_dark", margin={"l": 10, "r": 10, "t": 40, "b": 10},
+                         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    return figura

@@ -1,0 +1,7 @@
+.venv/
+/dados/
+testes/gravacoes/
+configuracao.toml
+.env
+__pycache__/
+.pytest_cache/
