@@ -74,15 +74,23 @@ def ler_anp(texto: str) -> Serie:
     return sorted((d, v) for d, v in totais.items() if v > 0)
 
 
-def baixar(indicador: Indicador, hoje: dt.date) -> Serie:
-    inicio = dt.date(hoje.year - 2, 1, 1)
+def baixar(indicador: Indicador, hoje: dt.date, desde: dt.date | None = None) -> Serie:
+    """Dois anos para a tela; `desde` pede o histórico longo do teste."""
+    inicio = desde or dt.date(hoje.year - 2, 1, 1)
     if indicador.tipo == "sgs":
         url = SGS.format(codigo=indicador.codigo, inicio=f"{inicio:%d/%m/%Y}", fim=f"{hoje:%d/%m/%Y}")
         return ler_sgs(rede.buscar(url).json(), ate=hoje)
     if indicador.tipo == "ibge":
-        return ler_ibge(rede.buscar(IBGE + indicador.caminho).json())
+        caminho = indicador.caminho.replace("/periodos/-30/", "/periodos/-140/") if desde else indicador.caminho
+        return ler_ibge(rede.buscar(IBGE + caminho).json())
     if indicador.tipo == "focus":
-        return ler_focus(rede.buscar(FOCUS.format(ano=hoje.year + 1)).json())
+        if not desde:
+            return ler_focus(rede.buscar(FOCUS.format(ano=hoje.year + 1)).json())
+        serie: Serie = []  # em cada ano passado, a expectativa para o ano seguinte
+        for ano in range(desde.year, hoje.year + 1):
+            pontos = ler_focus(rede.buscar(FOCUS.format(ano=ano + 1).replace("$top=600", "$top=2000")).json())
+            serie += [p for p in pontos if p[0].year == ano]
+        return serie
     if indicador.tipo == "comexstat":
         corpo = {"flow": "export", "monthDetail": True,
                  "period": {"from": f"{inicio:%Y-%m}", "to": f"{hoje:%Y-%m}"},
@@ -90,8 +98,8 @@ def baixar(indicador: Indicador, hoje: dt.date) -> Serie:
                  "details": ["heading"], "metrics": ["metricKG"]}
         return ler_comexstat(rede.buscar(COMEX, corpo=corpo).json(), "metricKG")
     if indicador.tipo == "ons":
-        serie: Serie = []
-        for ano in (hoje.year - 1, hoje.year):
+        serie = []
+        for ano in range(desde.year if desde else hoje.year - 1, hoje.year + 1):
             serie += ler_ons_reservatorios(rede.buscar(ONS.format(ano=ano)).content.decode("utf-8-sig"))
         return sorted(serie)
     if indicador.tipo == "anp":

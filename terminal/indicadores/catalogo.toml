@@ -4,6 +4,7 @@
 
 [[indicador]]
 id = "selic"
+atraso_dias = 1
 nome = "Selic meta"
 grupo = "Juros"
 tipo = "sgs"
@@ -16,6 +17,7 @@ setores = { "constru" = -1, "comércio" = -1, "têxtil" = -1, "veíc" = -1, "edu
 
 [[indicador]]
 id = "focus_selic"
+atraso_dias = 7
 nome = "Selic esperada para o próximo ano (Focus)"
 grupo = "Juros"
 tipo = "focus"
@@ -27,6 +29,7 @@ setores = { "constru" = -1, "comércio" = -1, "veíc" = -1, "transporte" = -1 }
 
 [[indicador]]
 id = "juro_credito"
+atraso_dias = 60
 nome = "Juro médio do crédito"
 grupo = "Juros"
 tipo = "sgs"
@@ -39,6 +42,7 @@ setores = { "constru" = -1, "comércio" = -1, "veíc" = -1, "têxtil" = -1 }
 
 [[indicador]]
 id = "ipca"
+atraso_dias = 45
 nome = "IPCA em 12 meses"
 grupo = "Inflação"
 tipo = "sgs"
@@ -51,6 +55,7 @@ setores = { "comércio" = -1, "têxtil" = -1, "alimentos" = -1, "energia elétri
 
 [[indicador]]
 id = "igpm"
+atraso_dias = 35
 nome = "IGP-M no mês"
 grupo = "Inflação"
 tipo = "sgs"
@@ -63,6 +68,7 @@ setores = { "energia elétrica" = 1 }
 
 [[indicador]]
 id = "dolar"
+atraso_dias = 2
 nome = "Dólar (venda)"
 grupo = "Câmbio"
 tipo = "sgs"
@@ -75,6 +81,7 @@ setores = { "papel" = 1, "extração mineral" = 1, "petróleo" = 1, "agricultura
 
 [[indicador]]
 id = "desemprego"
+atraso_dias = 65
 nome = "Desemprego"
 grupo = "Emprego"
 tipo = "ibge"
@@ -87,6 +94,7 @@ setores = { "comércio" = -1, "têxtil" = -1, "educação" = -1, "serviços méd
 
 [[indicador]]
 id = "emprego_formal"
+atraso_dias = 65
 nome = "Estoque de empregos formais"
 grupo = "Emprego"
 tipo = "sgs"
@@ -100,6 +108,7 @@ setores = { "comércio" = 1, "serviços médicos" = 1, "banco" = 1, "constru" = 
 
 [[indicador]]
 id = "endividamento"
+atraso_dias = 95
 nome = "Dívida das famílias sobre a renda"
 grupo = "Endividamento"
 tipo = "sgs"
@@ -112,6 +121,7 @@ setores = { "comércio" = -1, "constru" = -1, "educação" = -1, "têxtil" = -1,
 
 [[indicador]]
 id = "inadimplencia_pf"
+atraso_dias = 60
 nome = "Inadimplência de pessoas (crédito livre)"
 grupo = "Endividamento"
 tipo = "sgs"
@@ -124,6 +134,7 @@ setores = { "banco" = -1, "comércio" = -1, "educação" = -1, "intermediação"
 
 [[indicador]]
 id = "inadimplencia_pj"
+atraso_dias = 60
 nome = "Inadimplência de empresas"
 grupo = "Endividamento"
 tipo = "sgs"
@@ -136,6 +147,7 @@ setores = { "banco" = -1, "intermediação" = -1 }
 
 [[indicador]]
 id = "saldo_credito"
+atraso_dias = 60
 nome = "Saldo de crédito"
 grupo = "Crédito e atividade"
 tipo = "sgs"
@@ -149,6 +161,7 @@ setores = { "banco" = 1, "constru" = 1, "veíc" = 1 }
 
 [[indicador]]
 id = "ibc_br"
+atraso_dias = 80
 nome = "IBC-Br (atividade)"
 grupo = "Crédito e atividade"
 tipo = "sgs"
@@ -161,6 +174,7 @@ setores = { "transporte" = 1, "máquinas" = 1, "metalurgia" = 1, "comércio" = 1
 
 [[indicador]]
 id = "confianca"
+atraso_dias = 30
 nome = "Confiança do consumidor"
 grupo = "Crédito e atividade"
 tipo = "sgs"
@@ -173,6 +187,7 @@ setores = { "comércio" = 1, "têxtil" = 1, "constru" = 1 }
 
 [[indicador]]
 id = "commodity_agro"
+atraso_dias = 40
 nome = "IC-Br agropecuária"
 grupo = "Commodities"
 tipo = "sgs"
@@ -185,6 +200,7 @@ setores = { "agricultura" = 1, "alimentos" = -1 }
 
 [[indicador]]
 id = "commodity_metal"
+atraso_dias = 40
 nome = "IC-Br metais"
 grupo = "Commodities"
 tipo = "sgs"
@@ -197,6 +213,7 @@ setores = { "extração mineral" = 1, "metalurgia" = 1 }
 
 [[indicador]]
 id = "commodity_energia"
+atraso_dias = 40
 nome = "IC-Br energia"
 grupo = "Commodities"
 tipo = "sgs"
@@ -209,6 +226,7 @@ setores = { "petróleo" = 1, "transporte" = -1 }
 
 [[indicador]]
 id = "reservatorios"
+atraso_dias = 2
 nome = "Nível dos reservatórios (Brasil)"
 grupo = "Dados do setor"
 tipo = "ons"
@@ -221,6 +239,7 @@ setores = { "energia elétrica" = 1 }
 
 [[indicador]]
 id = "producao_petroleo"
+atraso_dias = 75
 nome = "Produção nacional de petróleo"
 grupo = "Dados do setor"
 tipo = "anp"
@@ -233,6 +252,7 @@ setores = { "petróleo" = 1 }
 
 [[indicador]]
 id = "varejo"
+atraso_dias = 75
 nome = "Volume de vendas no varejo"
 grupo = "Dados do setor"
 tipo = "ibge"
@@ -245,6 +265,7 @@ setores = { "comércio" = 1, "têxtil" = 1 }
 
 [[indicador]]
 id = "industria_extrativa"
+atraso_dias = 70
 nome = "Produção da indústria extrativa"
 grupo = "Dados do setor"
 tipo = "ibge"
@@ -257,6 +278,7 @@ setores = { "extração mineral" = 1 }
 
 [[indicador]]
 id = "industria_geral"
+atraso_dias = 70
 nome = "Produção da indústria"
 grupo = "Dados do setor"
 tipo = "ibge"
@@ -269,6 +291,7 @@ setores = { "metalurgia" = 1, "máquinas" = 1, "papel" = 1, "embalagens" = 1 }
 
 [[indicador]]
 id = "servicos"
+atraso_dias = 75
 nome = "Volume de serviços"
 grupo = "Dados do setor"
 tipo = "ibge"
@@ -281,6 +304,7 @@ setores = { "transporte" = 1, "comunicação" = 1 }
 
 [[indicador]]
 id = "custo_construcao"
+atraso_dias = 45
 nome = "Custo do m² (SINAPI)"
 grupo = "Dados do setor"
 tipo = "ibge"
@@ -294,6 +318,7 @@ setores = { "constru" = -1 }
 
 [[indicador]]
 id = "minerio_exportado"
+atraso_dias = 45
 nome = "Minério de ferro exportado"
 grupo = "Dados do setor"
 tipo = "comexstat"

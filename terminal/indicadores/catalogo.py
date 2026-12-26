@@ -21,6 +21,7 @@ class Indicador:
     codigo: int | None = None
     caminho: str | None = None
     comparacao: str = "recente"
+    atraso_dias: int = 0  # da referência à divulgação; usado só no teste histórico
 
 
 def carregar(arquivo: pathlib.Path = ARQUIVO) -> list[Indicador]:

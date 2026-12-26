@@ -19,3 +19,10 @@ liquidez_minima_diaria = 1000000     # R$ por dia, média dos últimos 30 pregõ
 [indicadores]
 tolerancia = 0.01     # variação relativa considerada estável (séries em %, 0,1 ponto)
 minimo_validos = 3    # indicadores válidos para dar um veredito de vento
+
+[estrategias]                 # fixados antes do teste histórico
+corte = 0.30                  # fração aprovada em Fórmula Mágica, Qualidade, Momentum e Volatilidade
+votos_minimos = 4             # de 6, com Lynch obrigatório
+custo_por_lado = 0.002        # 0,2% por compra ou venda
+vagas_minimas = 5             # no teste, uma ação recebe no máximo 1/5 do dinheiro
+liquidez_alta = 20000000      # separa o teste por tamanho de negociação

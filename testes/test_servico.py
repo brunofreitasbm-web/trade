@@ -126,3 +126,75 @@ def test_preco_antigo_gera_aviso(dias, avisa):
 
     hoje = dt.date(2026, 12, 26)
     assert preco_antigo((hoje - dt.timedelta(days=dias)).isoformat(), hoje) is avisa
+
+
+def preparar_com_votos(tmp_path):
+    """Pasta de dados montada só com os recortes reais da CVM e as linhas gravadas da B3."""
+    import zipfile
+    from conftest import GRAVACOES
+    from terminal.configuracao import Configuracao
+    from terminal.lynch import cvm
+
+    amostra = GRAVACOES / "cotahist.txt"
+    if not amostra.exists():
+        pytest.skip("rode: python testes/baixar_gravacoes.py --b3")
+    shutil.copytree(DADOS / "cvm", tmp_path / "cvm")
+    (tmp_path / "b3").mkdir()
+    linhas = amostra.read_bytes().splitlines(keepends=True)
+    for ano in (b"2025", b"2026"):
+        with zipfile.ZipFile(tmp_path / "b3" / f"COTAHIST_A{ano.decode()}.ZIP", "w") as z:
+            z.writestr("COTAHIST.TXT", b"".join(l for l in linhas if l[2:6] == ano))
+    servico.salvar_empresas(tmp_path, cvm.carregar(tmp_path / "cvm"), "2026-12-26")
+    servico.calcular_votos(tmp_path, Configuracao())
+    return tmp_path
+
+
+def test_votos_de_hoje_ficam_gravados_e_lynch_vem_da_analise_atual(tmp_path):
+    from conftest import WEG
+    from terminal.configuracao import Configuracao
+
+    pasta = preparar_com_votos(tmp_path)
+    cotacoes = servico.precos_b3.carregar(pasta / "b3")
+    import datetime as dt
+    painel = servico.montar(Configuracao(), pasta, dt.date(2026, 12, 26), cotacoes)
+    linha = painel.linhas[WEG]
+    assert len(linha.votos) == 6 and linha.votos["lynch"] == linha.analise.voto
+    assert painel.data_votos == max(c.data for c in cotacoes.values())
+    assert painel.mercado_em_alta in (True, False)
+
+
+def test_sem_votos_calculados_o_painel_avisa(monkeypatch, tmp_path, empresas):
+    montar_pasta(tmp_path, empresas)
+    config = tmp_path / "config.toml"
+    config.write_text("[ranking]\nminimo_empresas = 1\n", encoding="utf-8")
+    app = abrir(monkeypatch, tmp_path, config)
+    app.radio[0].set_value("2. Empresa").run()
+    assert "votos ainda não foram calculados" in textos(app)
+    app.radio[0].set_value("Teste histórico").run()
+    assert "python -m terminal.testar" in textos(app)
+
+
+def test_tela_do_teste_historico_mostra_o_indice_e_as_ressalvas(monkeypatch, tmp_path):
+    from terminal.configuracao import Configuracao
+
+    pasta = preparar_com_votos(tmp_path)
+    cfg = Configuracao()
+    servico.rodar_teste(pasta, cfg, inicio="2025-12-01")
+    app = abrir(monkeypatch, pasta)
+    app.radio[0].set_value("Teste histórico").run()
+    assert not app.exception
+    assert "BOVA11 (índice)" in set(app.dataframe[0].value["Variante"])
+    assert "dividendos" in textos(app)
+
+
+@pytest.mark.parametrize("em_alta, liquida, vento_setor, esperado", [
+    (True, True, "NEUTRO", []),
+    (False, True, "NEUTRO", ["mercado em queda (BOVA11 abaixo da média de 10 meses)"]),
+    (None, True, "NEUTRO", ["sem dado da tendência do mercado"]),
+    (True, False, "CONTRA", ["negociação baixa ou sem preço", "vento contra o setor"]),
+])
+def test_motivos_do_hold(em_alta, liquida, vento_setor, esperado):
+    from terminal.interface.paineis import bloqueios
+
+    a_favor = dict.fromkeys(("lynch", "greenblatt", "piotroski", "qualidade"), "APROVA")
+    assert bloqueios(a_favor, 4, liquida, vento_setor, em_alta) == esperado

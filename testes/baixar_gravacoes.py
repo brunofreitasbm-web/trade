@@ -22,7 +22,7 @@ CNPJS = (
     "02.421.421/0001-11",  # TIM: consolidado zerado, valores no individual
     "04.423.567/0001-21",  # Eneva: informa a quantidade de ações em milhares
 )
-PARTES = ("DRE_con", "DRE_ind", "BPA_con", "BPA_ind", "BPP_con", "BPP_ind", "composicao_capital", "valor_mobiliario", "capital_social_2")
+PARTES = ("DRE_con", "DRE_ind", "BPA_con", "BPA_ind", "BPP_con", "BPP_ind", "DFC_MI_con", "DFC_MI_ind", "composicao_capital", "valor_mobiliario", "capital_social_2")
 
 
 def filtrar(linhas):
@@ -36,11 +36,14 @@ def filtrar(linhas):
 def recortar():
     DESTINO.mkdir(parents=True, exist_ok=True)
     for arquivo in sorted(ORIGEM.glob("*.zip")):
+        tipo, ano = arquivo.stem.split("_")[0], int(arquivo.stem[-4:])
+        if ano < {"dfp": 2021, "fca": 2025}.get(tipo, 0):  # o histórico longo não entra nos testes
+            continue
         with zipfile.ZipFile(arquivo) as entrada, zipfile.ZipFile(
             DESTINO / arquivo.name, "w", zipfile.ZIP_DEFLATED
         ) as saida:
             for nome in entrada.namelist():
-                if any(parte in nome for parte in PARTES):
+                if any(parte in nome for parte in PARTES) or nome == f"{arquivo.stem}.csv" and nome.startswith("dfp"):
                     with entrada.open(nome) as bruto:
                         texto = io.TextIOWrapper(bruto, encoding="latin-1", newline="")
                         saida.writestr(nome, "".join(filtrar(texto)).encode("latin-1"))
@@ -53,13 +56,15 @@ def recortar():
     (DESTINO / "cad_cia_aberta.csv").write_text(conteudo, encoding="latin-1")
 
 
-def recortar_b3(codigos=("PETR4", "WEGE3", "ITUB4")):
+def recortar_b3(codigos=("PETR4", "WEGE3", "ITUB4", "BOVA11")):
     """Linhas reais da B3 para os testes; ficam fora do Git."""
-    arquivo = sorted((RAIZ / "dados" / "b3").glob("COTAHIST_A*.ZIP"))[-1]
+    arquivos = sorted((RAIZ / "dados" / "b3").glob("COTAHIST_A*.ZIP"))[-2:]
     destino = RAIZ / "testes" / "gravacoes"
     destino.mkdir(exist_ok=True)
-    with zipfile.ZipFile(arquivo) as z, z.open(z.namelist()[0]) as bruto:
-        linhas = [l for l in bruto if l[:2] == b"01" and l[12:24].strip().decode() in codigos and l[24:27] == b"010"]
+    linhas = []
+    for arquivo in arquivos:
+        with zipfile.ZipFile(arquivo) as z, z.open(z.namelist()[0]) as bruto:
+            linhas += [l for l in bruto if l[:2] == b"01" and l[12:24].strip().decode() in codigos and l[24:27] == b"010"]
     (destino / "cotahist.txt").write_bytes(b"".join(linhas))
 
 

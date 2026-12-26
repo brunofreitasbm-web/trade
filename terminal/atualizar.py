@@ -6,7 +6,7 @@ import pathlib
 import time
 import zipfile
 
-from terminal import rede, servico
+from terminal import configuracao, rede, servico
 from terminal.indicadores import catalogo, coleta
 from terminal.lynch import cvm
 
@@ -54,9 +54,11 @@ def atualizar(pasta: pathlib.Path, avisar=print) -> list[str]:
             falhas.append(falha)
 
     avisar("B3: cotações")
-    anos_b3 = [hoje.year - 1, hoje.year] if hoje.month <= 2 else [hoje.year]
+    anos_b3 = [hoje.year - 1, hoje.year]  # momentum e volatilidade pedem doze meses
     for ano in anos_b3:
         destino = b3_pasta / f"COTAHIST_A{ano}.ZIP"
+        if ano < hoje.year - 1 or (ano < hoje.year and destino.exists() and hoje.month > 1):
+            continue  # o ano encerrado não muda mais
         falha = _baixar_arquivo(B3.format(ano=ano), destino)
         if falha:
             falhas.append(f"{falha}. A B3 às vezes bloqueia o download automático: baixe pelo navegador "
@@ -77,6 +79,11 @@ def atualizar(pasta: pathlib.Path, avisar=print) -> list[str]:
         servico.salvar_empresas(pasta, cvm.carregar(cvm_pasta), hoje.isoformat())
     except cvm.DadosIndisponiveis as erro:
         falhas.append(str(erro))
+    avisar("Calculando os seis votos")
+    try:
+        servico.calcular_votos(pasta, configuracao.carregar())
+    except Exception as erro:  # sem votos a tela avisa; o resto continua valendo
+        falhas.append(f"Votos das estratégias: {type(erro).__name__}: {erro}")
     return falhas
 
 

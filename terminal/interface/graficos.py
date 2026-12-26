@@ -21,3 +21,15 @@ def lucros(anual: dict[int, float]) -> go.Figure:
                          template="plotly_dark", margin={"l": 10, "r": 10, "t": 40, "b": 10},
                          paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
     return figura
+
+
+def comparacao(variantes: list[dict]) -> go.Figure:
+    cores = [LARANJA, "#4cc2ff", "#8fd694", "#c792ea"]
+    figura = go.Figure()
+    for cor, v in zip(cores, variantes):
+        figura.add_scatter(x=[d for d, _ in v["curva"]], y=[100 * x for _, x in v["curva"]], mode="lines",
+                           name=v["nome"], line={"color": cor, "width": 2})
+    figura.update_layout(title="R$ 100 aplicados no começo do teste", yaxis_title="R$", height=420,
+                         template="plotly_dark", margin={"l": 10, "r": 10, "t": 40, "b": 10},
+                         legend={"orientation": "h"}, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)")
+    return figura

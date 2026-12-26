@@ -1,4 +1,4 @@
-"""Claude AI Trading Terminal — Etapa 1A.  Uso: streamlit run app.py"""
+"""Claude AI Trading Terminal — Etapa 1B.  Uso: streamlit run app.py"""
 from __future__ import annotations
 
 import datetime as dt
@@ -62,7 +62,7 @@ def principal() -> None:
     elif area == "Indicadores":
         paineis.indicadores(painel)
     else:
-        paineis.etapa_futura("Teste histórico", "1B", "Comparação das estratégias com o Ibovespa.")
+        paineis.teste_historico(painel)
 
 
 principal()

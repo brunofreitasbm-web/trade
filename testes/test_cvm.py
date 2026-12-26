@@ -95,8 +95,9 @@ def test_virada_de_ano_mantem_quem_ainda_nao_entregou_o_balanco_novo(tmp_path, e
     assert set(novas) == set(empresas)
     petrobras = novas[PETROBRAS]
     assert max(petrobras.lucro_anual) == 2024
-    assert petrobras.data_balanco == "2024-12-31"
-    assert petrobras.lucro_12m == petrobras.lucro_anual[2024]  # o ITR de 2026 não completa um ano de 2024
+    # anual 2024 completado pelo trimestral de 2025 (o de 2026 não serve)
+    assert petrobras.data_balanco == "2025-09-30"
+    assert petrobras.lucro_12m != petrobras.lucro_anual[2024]
     assert petrobras.acoes and petrobras.patrimonio
     assert max(novas[WEG].lucro_anual) == 2025
 
@@ -113,3 +114,10 @@ def test_depois_do_primeiro_trimestral_balanco_atrasado_sai_da_lista(tmp_path):
             z.writestr(nome, b"".join([linhas[0], *(l for l in linhas[1:] if l.startswith(WEG.encode()))]))
 
     assert [e.cnpj for e in cvm.carregar(pasta)] == [WEG]
+
+
+def test_analise_atual_usa_so_os_balancos_recentes(monkeypatch):
+    """O histórico longo, baixado para o teste histórico, não entra na nota de hoje."""
+    monkeypatch.setattr(cvm, "PACOTES_ANUAIS", 2)
+    petrobras = next(e for e in cvm.carregar(DADOS / "cvm") if e.cnpj == PETROBRAS)
+    assert sorted(petrobras.lucro_anual) == [2023, 2024, 2025]

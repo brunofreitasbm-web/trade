@@ -1,10 +1,11 @@
-"""Telas da Etapa 1A. Só exibem o que o serviço calculou."""
+"""Telas da Etapa 1B. Só exibem o que o serviço calculou."""
 from __future__ import annotations
 
 import datetime as dt
 
 import streamlit as st
 
+from terminal.estrategias import votos
 from terminal.indicadores import vento
 from terminal.interface import graficos
 from terminal.lynch.ranking import nome_setor
@@ -36,7 +37,7 @@ def situacao(indicador, serie, hoje: dt.date) -> str:
 
 def topo(painel: Painel) -> None:
     st.title("Claude AI Trading Terminal")
-    st.info("ETAPA 1A — somente análise: sem conexão com a corretora e sem ordens.")
+    st.info("ETAPA 1B — somente análise: sem conexão com a corretora e sem ordens.")
     colunas = st.columns(4)
     colunas[0].metric("Resultado do dia", "R$ —", help="Disponível quando houver operações (Etapa 3).")
     colunas[1].metric("Resultado total", "R$ —", help="Disponível quando houver operações (Etapa 3).")
@@ -90,7 +91,9 @@ def empresa(painel: Painel) -> None:
     st.dataframe(
         [{"Empresa": l.analise.empresa.nome, "Código": l.codigo or ", ".join(l.analise.empresa.codigos),
           "Nota": round(l.analise.nota), "Parcial": "sim" if l.analise.parcial else "não",
-          "Voto Lynch": l.analise.voto, "Categoria": l.analise.categoria,
+          "Voto Lynch": l.analise.voto,
+          "Votos a favor": "—" if l.votos is None else f"{sum(v == votos.APROVA for v in l.votos.values())} de 6",
+          "Categoria": l.analise.categoria,
           "Liquidez": "—" if l.liquida is None else ("suficiente" if l.liquida else "baixa")} for l in linhas],
         hide_index=True, width="stretch",
     )
@@ -116,9 +119,85 @@ def empresa(painel: Painel) -> None:
     if a.criterios:
         st.dataframe([{"Critério": c.nome, "Pontos": f"{c.pontos:.0f} de {c.maximo:.0f}", "Conta": c.explicacao}
                       for c in a.criterios], hide_index=True, width="stretch")
+    _votos(painel, linha)
     st.plotly_chart(graficos.lucros(e.lucro_anual))
-    st.caption("Os outros cinco votos (Fórmula Mágica, F-Score, Qualidade, Momentum, Baixa volatilidade) "
-               "chegam na Etapa 1B.")
+
+
+def bloqueios(seis: dict, minimo: int, liquida: bool | None, vento_setor: str, em_alta: bool | None) -> list[str]:
+    """Os motivos para não comprar; lista vazia quando os filtros de empresa passam."""
+    motivos = []
+    if not votos.aprovado(seis, minimo):
+        motivos.append(f"precisa de Lynch e de {minimo} votos a favor")
+    if not liquida:
+        motivos.append("negociação baixa ou sem preço")
+    if vento_setor == vento.CONTRA:
+        motivos.append("vento contra o setor")
+    if em_alta is False:
+        motivos.append("mercado em queda (BOVA11 abaixo da média de 10 meses)")
+    elif em_alta is None:
+        motivos.append("sem dado da tendência do mercado")
+    return motivos
+
+
+def _votos(painel: Painel, linha) -> None:
+    st.markdown("#### Os seis votos")
+    if linha.votos is None:
+        st.info("Os votos ainda não foram calculados: use “Atualizar dados oficiais”.")
+        return
+    st.dataframe([{"Estratégia": nome, "Voto": linha.votos[chave]} for chave, nome in votos.NOMES.items()],
+                 hide_index=True, width="stretch")
+    vento_setor = painel.ventos.get(nome_setor(linha.analise.empresa.setor), ("",))[0]
+    motivos = bloqueios(linha.votos, painel.votos_minimos, linha.liquida, vento_setor, painel.mercado_em_alta)
+    if motivos:
+        st.warning("HOLD (não comprar): " + "; ".join(motivos) + ".")
+    else:
+        st.success("Passa pelos filtros de empresa. A decisão do momento de compra ainda não existe (Etapa 2).")
+    tendencia = {True: "em alta", False: "em queda", None: "sem dado"}[painel.mercado_em_alta]
+    st.caption(f"Votos calculados com cotações até {data_br(painel.data_votos)}. Mercado (BOVA11, 10 meses): "
+               f"{tendencia}. Fórmula Mágica não se aplica a financeiras e elétricas; F-Score e Qualidade, "
+               "a financeiras. SEM DADO não conta como aprovação.")
+
+
+def _pct(valor: float) -> str:
+    return numero(100 * valor, "{:,.1f}") + "%"
+
+
+def teste_historico(painel: Painel) -> None:
+    st.subheader("Teste histórico")
+    r = painel.teste
+    if r is None:
+        st.info("O teste ainda não foi rodado. No terminal: `python -m terminal.testar` (baixa os arquivos "
+                "desde 2015 e leva alguns minutos).")
+        return
+    st.caption(f"De {data_br(r['de'])} a {data_br(r['ate'])}. Revisões em abril, agosto e dezembro. "
+               f"Custo de {_pct(r['parametros']['custo_por_lado'])} por compra ou venda.")
+    principal = next(v for v in r["variantes"] if v["nome"] == "Sem sinal técnico")
+    indice = next(v for v in r["variantes"] if v["nome"] == "BOVA11 (índice)")
+    for periodo, medidas in principal["periodos"].items():
+        base = indice["periodos"][periodo]
+        lado = "acima" if medidas["retorno_anual"] > base["retorno_anual"] else "abaixo"
+        st.markdown(f"**{periodo}:** regra completa {_pct(medidas['retorno_anual'])} ao ano, BOVA11 "
+                    f"{_pct(base['retorno_anual'])} — **{lado} do índice**.")
+    st.warning("Resultado passado não garante nada. São poucas ações e poucos anos; uma diferença pequena pode "
+               "ser acaso. O teste não soma dividendos às ações (o BOVA11 os inclui), não usa o sinal de 60 "
+               "minutos nem simula o seu capital de R$ 200.")
+    linhas = []
+    for v in r["variantes"]:
+        linha = {"Grupo": v["grupo"], "Variante": v["nome"]}
+        for periodo, m in v["periodos"].items():
+            linha[f"{periodo}: ao ano"] = _pct(m["retorno_anual"])
+            linha[f"{periodo}: maior queda"] = _pct(m["maior_queda"])
+        linha["Compras"] = v["compras"]
+        linha["Ações em média"] = v["posicoes_medias"]
+        linhas.append(linha)
+    st.dataframe(linhas, hide_index=True, width="stretch")
+    escolhidas = st.multiselect("Comparar no gráfico", [v["nome"] for v in r["variantes"]],
+                                default=[principal["nome"], indice["nome"]], max_selections=4)
+    st.plotly_chart(graficos.comparacao([v for v in r["variantes"] if v["nome"] in escolhidas]))
+    with st.expander("Ações aprovadas em cada revisão"):
+        st.dataframe([{"Data": data_br(x["data"]), "Avaliadas": x["avaliadas"], "Aprovadas": len(x["aprovadas"]),
+                       "Códigos": ", ".join(x["aprovadas"])} for x in r["revisoes"]], hide_index=True,
+                     width="stretch")
 
 
 def indicadores(painel: Painel) -> None:

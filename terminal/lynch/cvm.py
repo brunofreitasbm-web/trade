@@ -206,6 +206,9 @@ def _listadas(pasta: pathlib.Path) -> dict[str, set[str]]:
     return codigos
 
 
+PACOTES_ANUAIS = 5  # a análise de hoje; o teste histórico lê os demais
+
+
 def carregar(pasta: pathlib.Path) -> list[Empresa]:
     pasta = pathlib.Path(pasta)
     anos = sorted(int(p.stem.rsplit("_", 1)[1]) for p in pasta.glob("dfp_cia_aberta_*.zip"))
@@ -213,6 +216,7 @@ def carregar(pasta: pathlib.Path) -> list[Empresa]:
         raise DadosIndisponiveis(
             f"Faltam os balanços anuais ou o cadastro da CVM em {pasta}. Rode: python -m terminal.atualizar"
         )
+    anos = anos[-PACOTES_ANUAIS:]
     codigos = _listadas(pasta)
     cnpjs = set(codigos)
 

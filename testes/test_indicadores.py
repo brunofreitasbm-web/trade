@@ -93,3 +93,17 @@ def test_catalogo_esta_completo():
     assert len({i.id for i in itens}) == len(itens) >= 15
     assert all(i.nome and i.fonte and i.motivo is not None and i.prazo_dias > 0 for i in itens)
     assert all(d in (-1, 1) for i in itens for d in i.setores.values())
+
+
+def test_no_passado_so_vale_o_que_ja_tinha_sido_divulgado():
+    serie = coleta.ler_ibge(bruto("ibge_6381.json"))
+    data = dt.date(2026, 10, 15)
+    conhecida = vento.conhecida_em(serie, data, atraso_dias=65)
+    assert conhecida and conhecida[-1][0] <= data - dt.timedelta(days=65)
+    assert conhecida == serie[:len(conhecida)] and len(conhecida) < len(serie)
+
+
+def test_todo_indicador_informa_o_atraso_de_divulgacao():
+    from terminal.indicadores import catalogo
+
+    assert all(0 <= i.atraso_dias <= i.prazo_dias for i in catalogo.carregar())

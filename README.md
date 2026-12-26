@@ -6,8 +6,8 @@ Terminal local, em português, para analisar ações da B3 com dados oficiais.
 
 | Etapa | Conteúdo | Situação |
 |---|---|---|
-| **1A** | Ranking Peter Lynch (setores → empresas → cálculo) e indicadores | **Esta versão** |
-| 1B | Demais estratégias, votos e teste histórico | Não iniciada |
+| 1A | Ranking Peter Lynch (setores → empresas → cálculo) e indicadores | Pronta |
+| **1B** | Demais estratégias, votos e teste histórico | **Esta versão** |
 | 2 | MetaTrader 5 somente leitura e um mês de observação | Não iniciada |
 | 3 | Ordens reais com limites | Não iniciada |
 
@@ -64,6 +64,46 @@ Limites em `configuracao.exemplo.toml`. O ranking por setor (nota mediana) é um
 recente. "Contra" exige mais da metade dos válidos, com no mínimo 3. As ligações estão em
 `terminal/indicadores/catalogo.toml` e são hipóteses.
 
+## Estratégias e votos
+
+| Voto | Aprova quando | Não se aplica a |
+|---|---|---|
+| Lynch | PEG ≤ 1,5 e nota ≥ 60 | — |
+| Fórmula Mágica (Greenblatt) | entre os 30% melhores em lucro operacional sobre preço e sobre capital | financeiras, elétricas |
+| F-Score (Piotroski) | 7 de 9 sinais | financeiras |
+| Qualidade | 30% maiores em caixa livre sobre ativos (na falta, lucro operacional) | financeiras |
+| Momentum | 30% maiores retornos em 12 meses | — |
+| Baixa volatilidade | 30% que menos oscilam em 12 meses | — |
+
+A compra só passa com **Lynch e pelo menos 4 votos**. "SEM DADO" não conta. Como três votos não se
+aplicam a bancos e seguradoras, **eles nunca passam** com essa regra. O freio de mercado (BOVA11
+abaixo da média de 10 meses) e o veto do setor impedem compras novas.
+
+## Teste histórico
+
+```sh
+.venv/bin/python -m terminal.testar     # Windows: .venv\Scripts\python -m terminal.testar
+```
+
+Baixa os arquivos desde 2015 (a pasta `dados/` chega a uns 800 MB) e levou 4 minutos no servidor de
+desenvolvimento. O resultado aparece em **Teste histórico**.
+
+Rodada de 26/12/2026, de abril de 2019 a dezembro de 2026, com 0,2% de custo por operação:
+
+| | Todo o período | Até 2023 | 2024 em diante |
+|---|---|---|---|
+| Regra completa, sem sinal técnico (ao ano) | 9,6% | 13,1% | 5,2% |
+| BOVA11 (ao ano) | 7,9% | 7,7% | 8,6% |
+
+**Não há prova de que as regras batam o índice:** a vantagem aparece até 2023 e some depois. A maior
+queda foi parecida (cerca de 46%). As entradas por tendência ou cruzamento de médias pioraram o
+retorno, o freio de mercado também, e o veto do setor quase não mudou. Os parâmetros foram fixados
+antes da rodada; ajustá-los agora para melhorar o número invalidaria o teste.
+
+Como o teste evita olhar o futuro: cada balanço só vale depois de entregue à CVM; a ordem sai no
+pregão seguinte ao sinal; o indicador só conta depois do prazo de divulgação (estimado em
+`catalogo.toml`).
+
 ## Limitações
 
 - O crescimento é o do lucro total, não por ação: emissões e recompras distorcem.
@@ -76,6 +116,16 @@ recente. "Contra" exige mais da metade dos válidos, com no mínimo 3. As ligaç
 - Lucro igual a zero exato é tratado como não preenchido.
 - Indicadores ainda sem coleta: IF.data, ANEEL, ANS, ANAC, safra e financiamento imobiliário.
   Sem fonte utilizável: Anatel, SUSEP e incentivos fiscais por empresa.
+
+Do teste histórico:
+
+- Não soma dividendos às ações (o BOVA11 os inclui), e dinheiro parado rende zero.
+- Desdobramentos e grupamentos são deduzidos do salto de preço nos dias marcados pela B3; quando a
+  proporção não é clara, o dia não conta como ganho nem perda. Cisões não são ajustadas.
+- Ação que parou de ser negociada fica no último preço, o que é otimista para quem quebrou.
+- Reapresentações e revisões de indicadores entram na versão atual, não na da época.
+- Usa o lucro anual (a tela de hoje usa os últimos doze meses) e não testa o sinal de 60 minutos.
+- São cerca de 7 a 23 ações por revisão: amostra pequena.
 
 ## Testes
 
@@ -104,7 +154,10 @@ de linhas reais da B3, que ficam fora do Git; sem elas são pulados:
 
 ## Primeira execução: conferir
 
-- [ ] A faixa "ETAPA 1A — somente análise" aparece.
+- [ ] Em **2. Empresa**, os seis votos aparecem.
+- [ ] Depois de `python -m terminal.testar`, **Teste histórico** mostra a tabela e o gráfico.
+
+- [ ] A faixa "ETAPA 1B — somente análise" aparece.
 - [ ] "Balanços baixados em" e "Preços da B3 até" têm datas recentes.
 - [ ] Em **2. Empresa**, abra uma empresa que você conhece e compare lucro e dívida com o balanço dela.
 - [ ] Em **Indicadores**, a coluna "Situação" mostra o que falhou ou venceu.

@@ -36,10 +36,20 @@ class Indicadores(_Secao):
     minimo_validos: int = Field(3, ge=1)
 
 
+class Estrategias(_Secao):
+    """Fixados antes do primeiro teste histórico; mudar depois de ver o resultado o invalida."""
+    corte: float = Field(0.30, gt=0, le=1)  # fração aprovada nas estratégias por ordenação
+    votos_minimos: int = Field(4, ge=1, le=6)
+    custo_por_lado: float = Field(0.002, ge=0, le=0.05)  # taxas e diferença de preço na execução
+    vagas_minimas: int = Field(5, ge=1)  # no teste, cada ação recebe no máximo 1/5
+    liquidez_alta: float = Field(20_000_000, ge=0)
+
+
 class Configuracao(_Secao):
     lynch: Lynch = Lynch()
     ranking: Ranking = Ranking()
     indicadores: Indicadores = Indicadores()
+    estrategias: Estrategias = Estrategias()
 
 
 def carregar(caminho: pathlib.Path | None = None) -> Configuracao:

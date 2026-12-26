@@ -1,6 +1,7 @@
 """Vento a favor ou contra um setor, a partir da tendência dos seus indicadores."""
 from __future__ import annotations
 
+import bisect
 import dataclasses
 import datetime as dt
 
@@ -43,6 +44,11 @@ def tendencia(serie: Serie, comparacao: str, em_pontos: bool, tolerancia: float)
 
 def vencido(serie: Serie, prazo_dias: int, hoje: dt.date) -> bool:
     return not serie or (hoje - serie[-1][0]).days > prazo_dias
+
+
+def conhecida_em(serie: Serie, data: dt.date, atraso_dias: int) -> Serie:
+    """O trecho da série que já tinha sido divulgado na data."""
+    return serie[:bisect.bisect_right(serie, data - dt.timedelta(days=atraso_dias), key=lambda p: p[0])]
 
 
 def combinar(votos: list[int | None], minimo: int) -> str:
